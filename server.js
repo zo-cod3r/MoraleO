@@ -265,4 +265,5 @@ app.get('/', (req, res) => {
 
 // Startup Server
 app.listen(3000, () => {
-    console.log("MoraleO Database server running at http://loc
+    console.log("MoraleO Database server running at http://localhost:3000");
+});
