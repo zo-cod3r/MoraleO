@@ -15,6 +15,7 @@
             margin: 0; 
             padding: 40px 15px;
             box-sizing: border-box; 
+            overflow-y: auto;
         }
 
         .form-container { 
@@ -29,9 +30,13 @@
             box-sizing: border-box;
         }
 
-        /* Wider container for the Ledger view */
+        .medium-container {
+            width: 650px;
+            max-width: 95vw;
+        }
+
         .wide-container {
-            width: 1050px;
+            width: 1100px;
             max-width: 95vw;
         }
 
@@ -64,13 +69,13 @@
             font-weight: 600;
             font-size: 13px;
             color: #004085;
-            margin-top: 12px;
+            margin-top: 10px;
             margin-bottom: 4px;
         }
 
-        input { 
+        input, select, textarea { 
             width: 100%; 
-            padding: 12px; 
+            padding: 10px 12px; 
             margin: 4px 0 8px 0; 
             box-sizing: border-box; 
             border: 1px solid #ccc; 
@@ -81,18 +86,50 @@
             transition: border-color 0.2s, background-color 0.2s;
         }
 
-        input:focus {
+        input:focus, select:focus, textarea:focus {
             outline: none;
             border-color: #0056b3;
             background-color: #fff;
         }
 
-        /* --- STACKED BUTTONS --- */
+        /* --- BUTTONS & LAYOUTS --- */
         .btn-stack {
             display: flex;
             flex-direction: column;
             gap: 15px;
             margin-top: 20px;
+        }
+
+        .side-by-side-row {
+            display: flex;
+            gap: 12px;
+            width: 100%;
+        }
+
+        .btn-grid { 
+            display: grid; 
+            grid-template-columns: 1fr 1fr; 
+            gap: 15px; 
+            margin-bottom: 20px; 
+        }
+
+        .grid-btn { 
+            background-color: #e9ecef; 
+            color: #333; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+            padding: 18px 10px; 
+            font-size: 15px; 
+            font-weight: bold; 
+            cursor: pointer; 
+            transition: all 0.2s ease; 
+            position: relative;
+        }
+
+        .grid-btn:hover { 
+            background-color: #0056b3; 
+            color: white; 
+            border-color: #0056b3; 
         }
 
         .large-primary-btn {
@@ -107,7 +144,7 @@
             font-size: 20px;
             letter-spacing: 0.5px;
             box-shadow: 0 4px 12px rgba(0, 86, 179, 0.2);
-            transition: background-color 0.2s, transform 0.1s;
+            transition: background-color 0.2s;
         }
 
         .large-primary-btn:hover {
@@ -125,6 +162,7 @@
             width: 100%; 
             font-size: 16px; 
             transition: background-color 0.2s;
+            position: relative;
         }
 
         .primary-btn:hover { 
@@ -134,44 +172,68 @@
         .secondary-btn { 
             padding: 12px; 
             background: none; 
-            color: #dc3545; 
-            border: 1px solid #dc3545; 
+            color: #0056b3; 
+            border: 1px solid #0056b3; 
             cursor: pointer; 
             border-radius: 6px; 
             width: 100%; 
-            font-size: 15px; 
+            font-size: 14px; 
             font-weight: bold;
             transition: background-color 0.2s;
         }
 
         .secondary-btn:hover { 
-            background-color: #fff5f5; 
+            background-color: #f0f7ff; 
         }
 
-        .nav-back-btn {
-            padding: 10px 16px;
-            background: none;
-            color: #0056b3;
-            border: 1px solid #0056b3;
-            cursor: pointer;
-            border-radius: 6px;
-            font-size: 14px;
+        .logout-btn {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+
+        .logout-btn:hover {
+            background-color: #fff5f5;
+        }
+
+        .home-btn { 
+            background: none; 
+            border: none; 
+            cursor: pointer; 
+            padding: 0;
+            display: flex;
+            align-items: center;
+        }
+        
+        .home-btn svg { 
+            width: 28px; 
+            height: 28px; 
+            fill: #0056b3; 
+        }
+
+        /* --- NOTIFICATION BADGE --- */
+        .notification-badge {
+            background-color: #dc3545;
+            color: white;
+            border-radius: 50%;
+            padding: 3px 7px;
+            font-size: 11px;
+            position: absolute;
+            top: -8px;
+            right: -8px;
             font-weight: bold;
-            width: auto;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            z-index: 10;
         }
 
-        .nav-back-btn:hover {
-            background-color: #f0f7ff;
-        }
-
-        /* --- TABLE STYLES FOR LEDGER --- */
+        /* --- TABLE STYLES --- */
         .table-wrapper {
-            max-height: 550px;
+            max-height: 500px;
             overflow-y: auto;
             border: 1px solid #ccc;
             border-radius: 6px;
             background: white;
-            margin-top: 15px;
+            margin-top: 10px;
+            margin-bottom: 15px;
         }
 
         .standard-table {
@@ -184,16 +246,19 @@
         .standard-table th {
             background-color: #0056b3;
             color: #ffffff;
-            padding: 12px 10px;
+            padding: 10px;
             text-align: center;
+            vertical-align: bottom;
             position: sticky;
             top: 0;
             z-index: 10;
+            background-clip: padding-box;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.15);
         }
 
         .standard-table td {
-            padding: 10px;
-            border-bottom: 1px solid #eee;
+            padding: 8px;
+            border-bottom: 1px solid #ddd;
             text-align: center;
             vertical-align: middle;
         }
@@ -203,7 +268,9 @@
         }
 
         /* Visibility Logic */
-        #loginView, #welcomeView, #checkInputView, #checkLedgerView { 
+        #loginView, #welcomeView, #checkInputView, #checkLedgerView, 
+        #fundsDepositView, #adminControlView, #accountsView, 
+        #roleRequestsView, #pastRoleRequestsView, #unitPalManagerView { 
             display: none; 
         }
     </style>
@@ -228,19 +295,40 @@
         <h3 id="dateDisplay">Date</h3>
         <hr style="border: 0; border-top: 1px solid #e1e8ed; margin: 20px 0;">
         
-        <!-- Three Stacked Buttons -->
+        <!-- Stacked & Side-by-Side Buttons -->
         <div class="btn-stack">
+            <!-- Top (Bigger) -->
             <button class="large-primary-btn" onclick="openCheckInput()">Check Input</button>
+            
+            <!-- Middle -->
             <button class="primary-btn" onclick="openCheckLedger()">Check Ledger</button>
-            <button class="secondary-btn" onclick="signOut()">Log Out</button>
+            
+            <!-- Below Check Ledger: Two Side-by-Side Buttons -->
+            <div class="side-by-side-row">
+                <button class="primary-btn" style="flex: 1; background-color: #28a745; font-size: 14px; padding: 12px 8px;" onclick="showView('fundsDepositView')">Funds Deposit</button>
+                <button id="btnAdminControl" class="primary-btn" style="flex: 1; background-color: #002244; font-size: 14px; padding: 12px 8px; position: relative;" onclick="showView('adminControlView')">
+                    Admin Control
+                    <span id="badgeAdminTotal" class="notification-badge" style="display:none;">0</span>
+                </button>
+            </div>
+
+            <!-- Bottom -->
+            <button class="secondary-btn logout-btn" onclick="signOut()">Log Out</button>
         </div>
     </div>
 
     <!-- 3. CHECK INPUT SCREEN -->
     <div id="checkInputView" class="form-container">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 15px;">
-            <h2 style="margin: 0; color: #0056b3;">Check Input</h2>
-            <button type="button" class="nav-back-btn" onclick="showView('welcomeView')">Back</button>
+            <div style="width: 80px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="margin: 0; color: #0056b3; flex-grow: 1; text-align: center;">Check Input</h2>
+            <div style="width: 80px; display: flex; justify-content: flex-end;">
+                <button type="button" class="secondary-btn" style="padding: 8px 12px; width: auto;" onclick="showView('welcomeView')">Back</button>
+            </div>
         </div>
 
         <form id="checkInputForm">
@@ -272,8 +360,15 @@
     <!-- 4. CHECK LEDGER SCREEN -->
     <div id="checkLedgerView" class="form-container wide-container">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 15px;">
-            <h2 style="margin: 0; color: #0056b3;">Check Ledger</h2>
-            <button type="button" class="nav-back-btn" onclick="showView('welcomeView')">Back</button>
+            <div style="width: 100px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="margin: 0; color: #0056b3; flex-grow: 1; text-align: center;">Check Ledger</h2>
+            <div style="width: 100px; display: flex; justify-content: flex-end;">
+                <button type="button" class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('welcomeView')">Back</button>
+            </div>
         </div>
 
         <div style="text-align: left; font-weight: bold; color: #0056b3; margin-bottom: 8px; font-size: 14px;">
@@ -299,13 +394,265 @@
         </div>
     </div>
 
+    <!-- 5. FUNDS DEPOSIT VIEW -->
+    <div id="fundsDepositView" class="form-container medium-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
+            <div style="width: 100px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="border: none; padding: 0; margin: 0; flex-grow: 1; text-align: center;">FUNDS DEPOSIT</h2>
+            <div style="width: 100px; display: flex; justify-content: flex-end;">
+                <button class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('welcomeView')">Back</button>
+            </div>
+        </div>
+        <h3 style="color:#0056b3; font-size: 20px; margin-top: 20px; font-weight: bold;">Coming Soon</h3>
+        <p style="color:#666;">The Funds Deposit module is ready to be configured.</p>
+    </div>
+
+    <!-- 6. ADMIN CONTROL MENU -->
+    <div id="adminControlView" class="form-container medium-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
+            <div style="width: 100px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="border: none; padding: 0; margin: 0; flex-grow: 1; text-align: center;">ADMIN CONTROL</h2>
+            <div style="width: 100px; display: flex; justify-content: flex-end;">
+                <button class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('welcomeView')">Back</button>
+            </div>
+        </div>
+
+        <div class="btn-grid">
+            <button class="grid-btn" onclick="loadAccounts()">Accounts</button>
+            <button class="grid-btn" style="position:relative;" onclick="loadRoleRequests()">
+                Role Requests
+                <span id="badgeRoles" class="notification-badge" style="display:none;">0</span>
+            </button>
+            <button class="grid-btn" style="grid-column: span 2;" onclick="showView('unitPalManagerView')">Unit & PAL Manager</button>
+        </div>
+    </div>
+
+    <!-- 7. SYSTEM ACCOUNTS VIEW (GLACIER SETUP) -->
+    <div id="accountsView" class="form-container wide-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
+            <div style="width: 100px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="border: none; padding: 0; margin: 0; flex-grow: 1; text-align: center;">SYSTEM ACCOUNTS</h2>
+            <div style="width: 100px; display: flex; justify-content: flex-end;">
+                <button class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('adminControlView')">Back</button>
+            </div>
+        </div>
+
+        <!-- Accounts Filtering Options -->
+        <h4 style="text-align: left; margin-top: 0; margin-bottom: 5px; color: #333;">Filtering Options</h4>
+        <div style="display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; margin-bottom: 15px; text-align: left; background:#e6eefa; padding:15px; border-radius:5px; align-items: flex-end;">
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 5px; font-size: 12px; margin-top: 0;">First Name:</label>
+                <input type="text" id="accFilterFirst" placeholder="Filter first..." style="width: 100%; padding: 6px; margin: 0; font-size: 12px;" oninput="renderAccountsTable()">
+            </div>
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 5px; font-size: 12px; margin-top: 0;">Last Name:</label>
+                <input type="text" id="accFilterLast" placeholder="Filter last..." style="width: 100%; padding: 6px; margin: 0; font-size: 12px;" oninput="renderAccountsTable()">
+            </div>
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 5px; font-size: 12px; margin-top: 0;">Unit:</label>
+                <input type="text" id="accFilterUnit" placeholder="Filter unit..." style="width: 100%; padding: 6px; margin: 0; font-size: 12px;" oninput="renderAccountsTable()">
+            </div>
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 5px; font-size: 12px; margin-top: 0;">Role:</label>
+                <input type="text" id="accFilterRole" placeholder="Filter role..." style="width: 100%; padding: 6px; margin: 0; font-size: 12px;" oninput="renderAccountsTable()">
+            </div>
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 5px; font-size: 12px; margin-top: 0;">Admin Status:</label>
+                <select id="accFilterAdmin" style="width: 100%; padding: 6px; margin: 0; font-size: 12px; height: 31px;" onchange="renderAccountsTable()">
+                    <option value="All">All Statuses</option>
+                    <option value="Yes">Admin Only</option>
+                    <option value="No">Non-Admin Only</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-weight: bold; display: block; margin-bottom: 5px; font-size: 12px; margin-top: 0;">Affiliation:</label>
+                <select id="accFilterAffiliation" style="width: 100%; padding: 6px; margin: 0; font-size: 12px; height: 31px;" onchange="renderAccountsTable()">
+                    <option value="All">All Users</option>
+                    <option value="USCG">USCG Only</option>
+                    <option value="Commercial">Non-USCG Only</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- SYSTEM ACCOUNTS DYNAMIC COUNTER -->
+        <div style="text-align: left; margin-bottom: 10px; font-weight: bold; color: #0056b3; font-size: 14px;">
+            Total Accounts Found: <span id="accountsCount">0</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="standard-table" style="margin-bottom: 0;">
+                <thead>
+                    <tr>
+                        <th>Username</th>
+                        <th>Rank</th>
+                        <th>First</th>
+                        <th>MI</th>
+                        <th>Last</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Pass</th>
+                        <th>Unit/Role</th>
+                        <th>Admin?</th>
+                        <th style="width: 130px;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="accBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 8. ADMIN ROLE REQUESTS VIEW (GLACIER SETUP) -->
+    <div id="roleRequestsView" class="form-container wide-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
+            <div style="width: 100px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="border: none; padding: 0; margin: 0; flex-grow: 1; text-align: center;">ROLE REQUESTS</h2>
+            <div style="width: 100px; display: flex; justify-content: flex-end;">
+                <button class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('adminControlView')">Back</button>
+            </div>
+        </div>
+
+        <div class="table-wrapper" style="max-height: 400px;">
+            <table class="standard-table" style="margin-bottom: 0;">
+                <thead>
+                    <tr style="background-color:#0056b3; color:white;">
+                        <th style="width: 20%;">User</th>
+                        <th style="width: 20%;">Role / Unit</th>
+                        <th style="width: 45%;">Justification</th>
+                        <th style="width: 15%; text-align: center;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="roleRequestsBody"></tbody>
+            </table>
+        </div>
+
+        <div style="display:flex; justify-content:center; margin-top:20px;">
+            <button class="secondary-btn" style="width:200px;" onclick="loadPastRoleRequests()">Past Requests</button>
+        </div>
+    </div>
+
+    <!-- 9. PAST ROLE REQUESTS VIEW (GLACIER SETUP) -->
+    <div id="pastRoleRequestsView" class="form-container wide-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
+            <div style="width: 100px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="border: none; padding: 0; margin: 0; flex-grow: 1; text-align: center;">PAST ROLE REQUESTS</h2>
+            <div style="width: 100px; display: flex; justify-content: flex-end;">
+                <button class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('roleRequestsView')">Back</button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="standard-table" style="margin-bottom: 0;">
+                <thead>
+                    <tr style="background-color: #6c757d; color: white;">
+                        <th style="width: 20%;">User</th>
+                        <th style="width: 20%;">Role / Unit</th>
+                        <th style="width: 35%;">Justification</th>
+                        <th style="width: 25%;">Decision</th>
+                    </tr>
+                </thead>
+                <tbody id="pastRoleRequestsBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- 10. UNIT & PAL MANAGER VIEW -->
+    <div id="unitPalManagerView" class="form-container medium-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
+            <div style="width: 100px; display: flex; justify-content: flex-start;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+            </div>
+            <h2 style="border: none; padding: 0; margin: 0; flex-grow: 1; text-align: center;">UNIT & PAL MANAGER</h2>
+            <div style="width: 100px; display: flex; justify-content: flex-end;">
+                <button class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('adminControlView')">Back</button>
+            </div>
+        </div>
+        <h3 style="color:#0056b3; font-size: 20px; margin-top: 20px; font-weight: bold;">Coming Soon</h3>
+        <p style="color:#666;">The Unit & PAL Manager module is ready to be configured.</p>
+    </div>
+
+    <!-- EDIT ACCOUNT MODAL (Admin - GLACIER SETUP) -->
+    <div id="editAccountModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+        <div style="background:white; padding:25px; border-radius:8px; width:420px; text-align:left; max-height:90vh; overflow-y:auto; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <h3 style="margin-top:0; color:#0056b3; font-size: 20px; font-weight: bold; border-bottom: 2px solid #0056b3; padding-bottom: 8px;">Edit Account</h3>
+            <input type="hidden" id="eaId">
+            <label>First Name:</label><input type="text" id="eaFirst">
+            <label>MI:</label><input type="text" id="eaMI" maxlength="1">
+            <label>Last Name:</label><input type="text" id="eaLast">
+            <label>Email:</label><input type="email" id="eaEmail">
+            <label>Phone:</label><input type="text" id="eaPhone">
+            <label>Rank:</label><input type="text" id="eaRank"> 
+            <label>Unit:</label><input type="text" id="eaUnit">
+            <label>Role:</label><input type="text" id="eaRole">
+            <label>Password:</label><input type="text" id="eaPass">
+            
+            <label style="display:flex; align-items:center; gap:8px; margin-top:12px; cursor:pointer;">
+                <input type="checkbox" id="eaAdmin" style="width:auto; margin:0;"> Is Admin?
+            </label>
+
+            <hr style="border: 0; border-top: 1px dashed #ccc; margin: 15px 0;">
+            <label>Security Question 1:</label>
+            <select id="eaSecQ1" style="margin-bottom: 5px;">
+                <option value="">-- Select a Question --</option>
+                <option value="What was the name of your first pet?">What was the name of your first pet?</option>
+                <option value="What is your mother's maiden name?">What is your mother's maiden name?</option>
+                <option value="What city were you born in?">What city were you born in?</option>
+            </select>
+            <input type="text" id="eaSecA1" placeholder="Answer 1">
+
+            <label>Security Question 2:</label>
+            <select id="eaSecQ2" style="margin-bottom: 5px;">
+                <option value="">-- Select a Question --</option>
+                <option value="What was the make of your first car?">What was the make of your first car?</option>
+                <option value="What was your childhood nickname?">What was your childhood nickname?</option>
+                <option value="What street did you grow up on?">What street did you grow up on?</option>
+            </select>
+            <input type="text" id="eaSecA2" placeholder="Answer 2">
+
+            <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
+                <button type="button" class="secondary-btn" style="margin: 0; flex: 1;" onclick="document.getElementById('editAccountModal').style.display='none'">Cancel</button>
+                <button type="button" class="primary-btn" style="margin:0; flex: 1; background-color:#28a745;" onclick="saveAccountEdit()">Save Changes</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         let loggedInUser = "";
+        let loggedInFirstName = "";
+        let loggedInLastName = "";
+        let loggedInEmail = "";
         let loggedInFullUser = null;
+        let isAdmin = false;
+        let allAccountsData = [];
 
         // Swapping UI Views
         function showView(vId) {
-            const views = ['loginView', 'welcomeView', 'checkInputView', 'checkLedgerView'];
+            const views = [
+                'loginView', 'welcomeView', 'checkInputView', 'checkLedgerView',
+                'fundsDepositView', 'adminControlView', 'accountsView',
+                'roleRequestsView', 'pastRoleRequestsView', 'unitPalManagerView'
+            ];
             views.forEach(v => {
                 const el = document.getElementById(v);
                 if (el) el.style.display = 'none';
@@ -316,12 +663,21 @@
                 target.style.display = 'block';
             }
             window.scrollTo(0, 0);
+
+            if (isAdmin) {
+                fetchAdminNotifications();
+            }
         }
 
         // Session handling
         function handleLoginSuccess(user, isRestore = false) {
             loggedInUser = user.username;
+            loggedInFirstName = user.firstName || "";
+            loggedInLastName = user.lastName || "";
+            loggedInEmail = user.email || "";
             loggedInFullUser = user;
+            isAdmin = (user.is_admin === 1 || loggedInUser === 'admin.a.admin');
+
             localStorage.setItem('moraleoUser', JSON.stringify(user));
             
             // Format welcome string
@@ -365,17 +721,39 @@
             });
         };
 
-        // Open Check Input View
+        // --- ADMIN NOTIFICATIONS BADGE ---
+        function fetchAdminNotifications() {
+            fetch('/admin/notifications')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    let rBadge = document.getElementById('badgeRoles');
+                    let tBadge = document.getElementById('badgeAdminTotal');
+                    let count = data.rolesCount || 0;
+
+                    if (count > 0) {
+                        rBadge.innerText = count;
+                        rBadge.style.display = 'inline-block';
+                        tBadge.innerText = count;
+                        tBadge.style.display = 'inline-block';
+                    } else {
+                        rBadge.style.display = 'none';
+                        tBadge.style.display = 'none';
+                    }
+                }
+            })
+            .catch(err => console.warn("Notification check error:", err));
+        }
+
+        // --- CHECK INPUT & LEDGER ---
         function openCheckInput() {
             document.getElementById('checkInputForm').reset();
-            // Pre-fill unit if the user account has one saved
             if (loggedInFullUser && loggedInFullUser.unit) {
                 document.getElementById('chkUnit').value = loggedInFullUser.unit;
             }
             showView('checkInputView');
         }
 
-        // Submit Check Form
         document.getElementById('checkInputForm').onsubmit = function(e) {
             e.preventDefault();
 
@@ -399,7 +777,7 @@
             .then(data => {
                 if (data.success) {
                     alert("Check submitted successfully!");
-                    openCheckLedger(); // Take them to the ledger to see the submitted check
+                    openCheckLedger();
                 } else {
                     alert("Error submitting check.");
                 }
@@ -410,7 +788,6 @@
             });
         };
 
-        // Open Check Ledger View & Load Data
         function openCheckLedger() {
             fetch('/checks')
             .then(res => res.json())
@@ -426,7 +803,6 @@
             });
         }
 
-        // Render Check Ledger Table
         function renderCheckLedger(checks) {
             const tbody = document.getElementById('ledgerBody');
             tbody.innerHTML = '';
@@ -438,7 +814,6 @@
             }
 
             checks.forEach(c => {
-                // Format date YYYY-MM-DD to MM/DD/YYYY
                 let formattedDate = c.check_date || '';
                 if (formattedDate.includes('-')) {
                     const parts = formattedDate.split('-');
@@ -447,7 +822,6 @@
                     }
                 }
 
-                // Format dollar amount
                 const numAmount = parseFloat(c.amount) || 0;
                 const formattedAmount = '$' + numAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -466,10 +840,234 @@
             });
         }
 
+        // --- SYSTEM ACCOUNTS MANAGEMENT (GLACIER) ---
+        function loadAccounts() {
+            document.getElementById('accFilterFirst').value = '';
+            document.getElementById('accFilterLast').value = '';
+            document.getElementById('accFilterUnit').value = '';
+            document.getElementById('accFilterRole').value = '';
+            document.getElementById('accFilterAdmin').value = 'All';
+            document.getElementById('accFilterAffiliation').value = 'All'; 
+            
+            fetch('/accounts')
+                .then(res => res.json())
+                .then(data => {
+                    allAccountsData = data.accounts || [];
+                    renderAccountsTable();
+                    showView('accountsView');
+                });
+        }
+
+        function renderAccountsTable() {
+            const fFirst = document.getElementById('accFilterFirst').value.toLowerCase();
+            const fLast = document.getElementById('accFilterLast').value.toLowerCase();
+            const fUnit = document.getElementById('accFilterUnit').value.toLowerCase();
+            const fRole = document.getElementById('accFilterRole').value.toLowerCase();
+            const fAdmin = document.getElementById('accFilterAdmin').value;
+            const fAffiliation = document.getElementById('accFilterAffiliation').value;
+            
+            let b = document.getElementById('accBody'); 
+            b.innerHTML = '';
+
+            let filtered = allAccountsData.filter(a => {
+                const matchesFirst = !fFirst || (a.firstName && a.firstName.toLowerCase().includes(fFirst));
+                const matchesLast = !fLast || (a.lastName && a.lastName.toLowerCase().includes(fLast));
+                const matchesUnit = !fUnit || (a.unit && a.unit.toLowerCase().includes(fUnit));
+                const matchesRole = !fRole || (a.role && a.role.toLowerCase().includes(fRole));
+                
+                let matchesAdmin = true;
+                const isAdmVal = (a.is_admin === 1 || a.username === 'admin.a.admin');
+                if (fAdmin === 'Yes') matchesAdmin = isAdmVal;
+                if (fAdmin === 'No') matchesAdmin = !isAdmVal;
+                
+                let matchesAffiliation = true;
+                const isMilUser = (a.email && a.email.toLowerCase().endsWith('.mil'));
+                if (fAffiliation === 'USCG') matchesAffiliation = isMilUser;
+                if (fAffiliation === 'Commercial') matchesAffiliation = !isMilUser;
+
+                return matchesFirst && matchesLast && matchesUnit && matchesRole && matchesAdmin && matchesAffiliation;
+            });
+
+            document.getElementById('accountsCount').innerText = filtered.length;
+
+            if (filtered.length === 0) {
+                b.innerHTML = `<tr><td colspan="11" style="color:gray; padding:15px;">No matching accounts found.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(a => {
+                let isAdm = a.is_admin === 1 ? 'Yes' : 'No';
+                if (a.username === 'admin.a.admin') isAdm = 'Yes (Root)';
+                
+                let deleteButtonHtml = '';
+                if (a.username !== 'admin.a.admin') {
+                    deleteButtonHtml = `<button class="secondary-btn" style="padding:4px; margin:2px 0 0 0; color:#dc3545; border-color:#dc3545;" onclick="deleteAccount(${a.id}, '${a.username}')">Delete</button>`;
+                }
+
+                b.innerHTML += `<tr>
+                    <td><b>${a.username}</b></td>
+                    <td><b>${a.rank || ''}</b></td>
+                    <td>${a.firstName || ''}</td>
+                    <td>${a.middleInitial || ''}</td>
+                    <td>${a.lastName || ''}</td>
+                    <td style="font-size:11px;">${a.email || ''}</td>
+                    <td style="font-size:11px;">${a.phone || ''}</td>
+                    <td style="font-family:monospace; font-size:11px;">${a.password || ''}</td>
+                    <td style="font-size:11px;">${a.unit || ''} / ${a.role || ''}</td>
+                    <td>${isAdm}</td>
+                    <td>
+                        <button class="secondary-btn" style="padding:4px; margin:0;" onclick="openEditAccount(${a.id})">Edit</button>
+                        ${deleteButtonHtml}
+                    </td>
+                </tr>`;
+            });
+        }
+
+        function openEditAccount(id) {
+            let a = allAccountsData.find(u => u.id === id);
+            if (!a) return;
+            document.getElementById('eaId').value = a.id;
+            document.getElementById('eaFirst').value = a.firstName || '';
+            document.getElementById('eaMI').value = a.middleInitial || '';
+            document.getElementById('eaLast').value = a.lastName || '';
+            document.getElementById('eaEmail').value = a.email || '';
+            document.getElementById('eaPhone').value = a.phone || '';
+            document.getElementById('eaRank').value = a.rank || '';
+            document.getElementById('eaUnit').value = a.unit || '';
+            document.getElementById('eaRole').value = a.role || '';
+            document.getElementById('eaPass').value = a.password || '';
+            document.getElementById('eaAdmin').checked = (a.is_admin === 1);
+            
+            document.getElementById('eaSecQ1').value = a.sec_q1 || '';
+            document.getElementById('eaSecA1').value = a.sec_a1 || '';
+            document.getElementById('eaSecQ2').value = a.sec_q2 || '';
+            document.getElementById('eaSecA2').value = a.sec_a2 || '';
+            
+            document.getElementById('editAccountModal').style.display = 'flex';
+        }
+
+        function saveAccountEdit() {
+            let id = document.getElementById('eaId').value;
+            let p = {
+                firstName: document.getElementById('eaFirst').value,
+                middleInitial: document.getElementById('eaMI').value,
+                lastName: document.getElementById('eaLast').value,
+                email: document.getElementById('eaEmail').value,
+                phone: document.getElementById('eaPhone').value,
+                rank: document.getElementById('eaRank').value,
+                unit: document.getElementById('eaUnit').value,
+                role: document.getElementById('eaRole').value,
+                password: document.getElementById('eaPass').value,
+                is_admin: document.getElementById('eaAdmin').checked ? 1 : 0,
+                sec_q1: document.getElementById('eaSecQ1').value,
+                sec_a1: document.getElementById('eaSecA1').value,
+                sec_q2: document.getElementById('eaSecQ2').value,
+                sec_a2: document.getElementById('eaSecA2').value
+            };
+            fetch(`/users/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(p)
+            }).then(() => {
+                document.getElementById('editAccountModal').style.display = 'none';
+                loadAccounts();
+            });
+        }
+
+        function deleteAccount(id, username) {
+            if (confirm(`Are you sure you want to PERMANENTLY DELETE the account for '${username}'? This action cannot be undone.`)) {
+                fetch(`/users/${id}`, { method: 'DELETE' })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert("Account deleted successfully.");
+                        loadAccounts();
+                    } else {
+                        alert("Error deleting account: " + (data.message || "Unknown error"));
+                    }
+                })
+                .catch(err => {
+                    console.error(err);
+                    alert("An error occurred while deleting the account.");
+                });
+            }
+        }
+
+        // --- ROLE REQUESTS (ACTIVE & PAST - GLACIER) ---
+        function loadRoleRequests() {
+            fetch('/admin/requests').then(res => res.json()).then(data => {
+                let b = document.getElementById('roleRequestsBody');
+                b.innerHTML = '';
+                if (!data.requests || data.requests.length === 0) {
+                    b.innerHTML = `<tr><td colspan="4" style="color:gray; padding:20px;">No pending requests.</td></tr>`;
+                } else {
+                    data.requests.forEach(r => {
+                        b.innerHTML += `<tr>
+                            <td style="text-align: left; vertical-align: middle;"><b>${r.firstName} ${r.lastName}</b><br><span style="font-size: 11px; color:#555;">${r.email || ''}</span></td>
+                            <td style="text-align: left; vertical-align: middle;"><b>${r.role || 'N/A'}</b><br><span style="font-size:11px; color:#666;">${r.unit || 'N/A'}</span></td>
+                            <td style="font-size:12px; text-align: center; vertical-align: middle; padding: 15px; line-height: 1.4;">${r.admin_justification}</td>
+                            <td style="text-align: center; vertical-align: middle;">
+                                <button class="primary-btn" style="background-color:#28a745; padding:6px 12px; margin:2px; width:auto; display:inline-block; font-size:13px;" onclick="processRole(${r.id}, 'approve')">Approve</button>
+                                <button class="secondary-btn" style="color:#dc3545; border-color:#dc3545; padding:6px 12px; margin:2px; width:auto; display:inline-block; font-size:13px;" onclick="processRole(${r.id}, 'deny')">Deny</button>
+                            </td>
+                        </tr>`;
+                    });
+                }
+                showView('roleRequestsView');
+            });
+        }
+
+        function processRole(id, action) {
+            let adminReason = "";
+            if (action === 'deny') {
+                adminReason = prompt("Please provide a reason for denying this admin request:");
+                if (adminReason === null) return;
+            }
+            
+            let adminEmail = loggedInEmail;
+            let processedBy = (loggedInFirstName + " " + loggedInLastName).trim() || loggedInUser;
+            
+            fetch(`/admin/requests/${id}`, { 
+                method: 'PUT', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify({ action: action, processedBy: processedBy, adminEmail: adminEmail, adminReason: adminReason }) 
+            })
+            .then(() => loadRoleRequests());
+        }
+
+        function loadPastRoleRequests() {
+            fetch('/admin/requests/history').then(res => res.json()).then(data => {
+                let b = document.getElementById('pastRoleRequestsBody'); 
+                b.innerHTML = '';
+                if (!data.history || data.history.length === 0) {
+                    b.innerHTML = `<tr><td colspan="4" style="color:gray; padding:20px;">No past requests found.</td></tr>`;
+                } else {
+                    data.history.forEach(r => {
+                        let decColor = r.action === 'Approved' ? '#28a745' : '#dc3545';
+                        let reasonHtml = r.admin_reason ? `<b>Reason:</b> ${r.admin_reason}<br>` : '';
+                        
+                        b.innerHTML += `<tr>
+                            <td style="text-align: left; vertical-align: middle;"><b>${r.target_user}</b></td>
+                            <td style="text-align: left; vertical-align: middle;"><b>${r.role || 'N/A'}</b><br><span style="font-size:11px; color:#666;">${r.unit || 'N/A'}</span></td>
+                            <td style="font-size:12px; text-align: center; vertical-align: middle; padding: 15px; line-height: 1.4;">${r.justification}</td>
+                            <td style="font-size:11px; text-align: left; vertical-align: middle; background-color: #f8f9fa;">
+                                <b style="color:${decColor}; font-size:12px;">${r.action}</b><br>
+                                <span style="display:inline-block; margin-top:4px;">by <i>${r.processed_by}</i></span><br>
+                                ${reasonHtml}
+                                <span style="color:#777; font-size:10px;">${r.timestamp}</span>
+                            </td>
+                        </tr>`;
+                    });
+                }
+                showView('pastRoleRequestsView');
+            });
+        }
+
         function signOut() {
             localStorage.removeItem('moraleoUser');
             loggedInUser = "";
             loggedInFullUser = null;
+            isAdmin = false;
             showView('loginView');
             document.getElementById('loginForm').reset();
         }
