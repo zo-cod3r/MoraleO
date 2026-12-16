@@ -27,10 +27,27 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
             phone TEXT,
             rank TEXT,
             unit TEXT,
-            is_admin INTEGER DEFAULT 0
+            role TEXT,
+            is_admin INTEGER DEFAULT 0,
+            admin_justification TEXT,
+            admin_request_date TEXT,
+            sec_q1 TEXT,
+            sec_a1 TEXT,
+            sec_q2 TEXT,
+            sec_a2 TEXT
         )`, (tableErr) => {
             if (!tableErr) {
-                // Seed a default admin user if table is empty
+                // Safe auto-migrations in case the users table was created in an earlier step
+                db.run("ALTER TABLE users ADD COLUMN unit TEXT", () => {});
+                db.run("ALTER TABLE users ADD COLUMN role TEXT", () => {});
+                db.run("ALTER TABLE users ADD COLUMN admin_justification TEXT", () => {});
+                db.run("ALTER TABLE users ADD COLUMN admin_request_date TEXT", () => {});
+                db.run("ALTER TABLE users ADD COLUMN sec_q1 TEXT", () => {});
+                db.run("ALTER TABLE users ADD COLUMN sec_a1 TEXT", () => {});
+                db.run("ALTER TABLE users ADD COLUMN sec_q2 TEXT", () => {});
+                db.run("ALTER TABLE users ADD COLUMN sec_a2 TEXT", () => {});
+
+                // Seed default admin user if table is empty
                 db.get("SELECT count(*) as count FROM users", (queryErr, row) => {
                     if (row && row.count === 0) {
                         const defaultAdmin = [
@@ -42,14 +59,16 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
                             'admin@moraleo.mil',// email
                             '555-0100',        // phone
                             'CDR',             // rank
+                            'HQ',              // unit
+                            'System Admin',    // role
                             1                  // is_admin
                         ];
                         
                         const stmt = db.prepare(`
                             INSERT INTO users (
                                 username, password, firstName, middleInitial, 
-                                lastName, email, phone, rank, is_admin
-                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+                                lastName, email, phone, rank, unit, role, is_admin
+                            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         `);
                         
                         stmt.run(defaultAdmin, (insertErr) => {
@@ -80,10 +99,25 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
             submitted_by TEXT,
             timestamp TEXT
         )`);
+
+        // 3. Ensure the role_request_history table structure is active (GLACIER)
+        db.run(`CREATE TABLE IF NOT EXISTS role_request_history (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, 
+            target_user TEXT,
+            target_username TEXT,
+            unit TEXT, 
+            role TEXT, 
+            justification TEXT, 
+            action TEXT, 
+            processed_by TEXT, 
+            timestamp TEXT,
+            admin_reason TEXT,
+            admin_email TEXT
+        )`);
     }
 });
 
-// Authentication Endpoint
+// --- AUTHENTICATION ---
 app.post('/login', (req, res) => {
     const { username, password } = req.body;
     db.get("SELECT * FROM users WHERE username = ? AND password = ?", [username, password], (err, row) => {
@@ -98,7 +132,7 @@ app.post('/login', (req, res) => {
     });
 });
 
-// Submit a New Check Endpoint
+// --- CHECKS ROUTES ---
 app.post('/checks', (req, res) => {
     const { checkDate, checkNumber, unit, paidTo, memoFor, amount, trackingNumber, submittedBy } = req.body;
     
@@ -122,7 +156,6 @@ app.post('/checks', (req, res) => {
     });
 });
 
-// Fetch All Checks for the Ledger Endpoint
 app.get('/checks', (req, res) => {
     db.all("SELECT * FROM checks ORDER BY id DESC", [], (err, rows) => {
         if (err) {
@@ -133,6 +166,98 @@ app.get('/checks', (req, res) => {
     });
 });
 
+// --- SYSTEM ACCOUNTS & ADMIN ROUTES (GLACIER) ---
+app.get('/accounts', (req, res) => {
+    db.all("SELECT * FROM users", [], (err, rows) => {
+        if (err) return res.status(500).json({ success: false });
+        res.json({ success: true, accounts: rows });
+    });
+});
+
+app.put('/users/:id', (req, res) => {
+    const { firstName, middleInitial, lastName, email, phone, unit, role, rank, is_admin, password, adminJustification, sec_q1, sec_a1, sec_q2, sec_a2 } = req.body;
+    
+    db.run(`UPDATE users SET 
+        firstName=?, middleInitial=?, lastName=?, email=?, phone=?, unit=?, role=?, rank=?, is_admin=?, password=?, 
+        admin_justification=COALESCE(?, admin_justification),
+        sec_q1=COALESCE(?, sec_q1),
+        sec_a1=COALESCE(?, sec_a1),
+        sec_q2=COALESCE(?, sec_q2),
+        sec_a2=COALESCE(?, sec_a2)
+        WHERE id=?`, 
+    [firstName, middleInitial, lastName, email, phone, unit, role, rank, is_admin, password, adminJustification, sec_q1, sec_a1, sec_q2, sec_a2, req.params.id], (err) => {
+        if (err) {
+            console.error("Error updating user:", err.message);
+            return res.status(500).json({ success: false });
+        }
+        res.json({ success: true });
+    });
+});
+
+app.delete('/users/:id', (req, res) => {
+    db.get("SELECT username FROM users WHERE id = ?", [req.params.id], (err, row) => {
+        if (row && row.username === 'admin.a.admin') {
+            return res.status(400).json({ success: false, message: 'Cannot delete root admin account.' });
+        }
+        db.run("DELETE FROM users WHERE id = ?", [req.params.id], (err) => {
+            if (err) return res.status(500).json({ success: false });
+            res.json({ success: true });
+        });
+    });
+});
+
+// --- ADMIN NOTIFICATIONS & ROLE REQUESTS (GLACIER) ---
+app.get('/admin/notifications', (req, res) => {
+    db.get("SELECT count(*) as count FROM users WHERE admin_justification IS NOT NULL AND admin_justification != '' AND is_admin = 0", [], (err, roleRow) => {
+        if (err) return res.status(500).json({ success: false });
+        res.json({ 
+            success: true, 
+            rolesCount: roleRow ? roleRow.count : 0
+        });
+    });
+});
+
+app.get('/admin/requests', (req, res) => {
+    db.all("SELECT * FROM users WHERE admin_justification IS NOT NULL AND admin_justification != '' AND is_admin = 0", [], (err, rows) => {
+        if (err) return res.status(500).json({ success: false });
+        res.json({ success: true, requests: rows });
+    });
+});
+
+app.put('/admin/requests/:id', (req, res) => {
+    const { action, processedBy, adminEmail, adminReason } = req.body; 
+    const isAdmin = action === 'approve' ? 1 : 0;
+    const now = new Date();
+    const ts = (now.getMonth()+1).toString().padStart(2,'0') + "/" + 
+               now.getDate().toString().padStart(2,'0') + "/" + 
+               now.getFullYear().toString().slice(-2) + " " + 
+               now.getHours().toString().padStart(2,'0') + ":" + 
+               now.getMinutes().toString().padStart(2,'0');
+    
+    db.get("SELECT username, firstName, lastName, unit, role, admin_justification FROM users WHERE id=?", [req.params.id], (err, user) => {
+        if (err || !user) return res.status(500).json({ success: false });
+        
+        let targetName = (user.firstName + " " + user.lastName).trim() || user.username;
+        let actionStr = action === 'approve' ? 'Approved' : 'Denied';
+        
+        db.run("INSERT INTO role_request_history (target_user, target_username, unit, role, justification, action, processed_by, timestamp, admin_reason, admin_email) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        [targetName, user.username, user.unit, user.role, user.admin_justification, actionStr, processedBy || 'System', ts, adminReason || '', adminEmail || ''], (err) => {
+            
+            db.run("UPDATE users SET is_admin=?, admin_justification='' WHERE id=?", [isAdmin, req.params.id], (err) => {
+                if (err) return res.status(500).json({ success: false });
+                res.json({ success: true });
+            });
+        });
+    });
+});
+
+app.get('/admin/requests/history', (req, res) => {
+    db.all("SELECT * FROM role_request_history ORDER BY id DESC", [], (err, rows) => {
+        if (err) return res.status(500).json({ success: false });
+        res.json({ success: true, history: rows });
+    });
+});
+
 // Root fallback route
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
@@ -140,5 +265,4 @@ app.get('/', (req, res) => {
 
 // Startup Server
 app.listen(3000, () => {
-    console.log("MoraleO Database server running at http://localhost:3000");
-});
+    console.log("MoraleO Database server running at http://loc
