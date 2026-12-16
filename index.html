@@ -2,15 +2,226 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Secure Portal</title>
+    <title>MoraleO Database</title>
     <style>
         /* --- GLOBAL STYLES --- */
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f7f9; display: flex; justify-content: center; align-items: flex-start; min-height: 100vh; margin: 0; padding: 40px 0; box-sizing: border-box; overflow-y: auto; }
-        .form-container { width: 420px; padding: 30px; background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; }
+        body { 
+            font-family: 'Segoe UI', -apple-system, sans-serif; 
+            background-color: #f4f7f9; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            box-sizing: border-box; 
+        }
 
-      <title>MoraleO ASC</title>
+        .form-container { 
+            width: 420px; 
+            padding: 40px 30px; 
+            background: white; 
+            border-radius: 12px; 
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
+            text-align: center; 
+            border: 1px solid #e1e8ed;
+        }
+
+        h1 { 
+            color: #0056b3; 
+            font-size: 28px; 
+            margin-top: 0;
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        h2 {
+            color: #333;
+            font-size: 22px;
+            margin-top: 0;
+            margin-bottom: 20px;
+        }
+
+        h3 { 
+            color: #555; 
+            font-size: 15px; 
+            margin-bottom: 30px; 
+            font-weight: normal; 
+        }
+
+        p {
+            color: #777;
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 30px;
+        }
+
+        input { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 10px 0; 
+            box-sizing: border-box; 
+            border: 1px solid #ccc; 
+            border-radius: 6px; 
+            font-size: 14px; 
+            font-family: inherit; 
+            background-color: #fafafa;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #0056b3;
+            background-color: #fff;
+        }
+
+        .primary-btn { 
+            padding: 14px; 
+            background-color: #0056b3; 
+            color: white; 
+            border: none; 
+            cursor: pointer; 
+            border-radius: 6px; 
+            font-weight: bold; 
+            width: 100%; 
+            margin-top: 15px; 
+            font-size: 16px; 
+            transition: background-color 0.2s;
+        }
+
+        .primary-btn:hover { 
+            background-color: #134074; 
+        }
+
+        .secondary-btn { 
+            padding: 12px; 
+            background: none; 
+            color: #dc3545; 
+            border: 1px solid #dc3545; 
+            cursor: pointer; 
+            border-radius: 6px; 
+            width: 100%; 
+            margin-top: 10px; 
+            font-size: 14px; 
+            font-weight: bold;
+            transition: background-color 0.2s;
+        }
+
+        .secondary-btn:hover { 
+            background-color: #fff5f5; 
+        }
+
+        /* Visibility Logic */
+        #loginView, #welcomeView { 
+            display: none; 
+        }
+    </style>
 </head>
 <body>
 
+    <!-- LOGIN SCREEN -->
+    <div id="loginView" class="form-container">
+        <h1>MoraleO Database</h1>
+        <h2>Sign In</h2>
+        <form id="loginForm">
+            <input type="text" id="loginUser" placeholder="Username" required autocomplete="username">
+            <input type="password" id="loginPass" placeholder="Password" required autocomplete="current-password">
+            <button type="submit" class="primary-btn">Sign In</button>
+        </form>
+    </div>
+
+    <!-- WELCOME DASHBOARD (COMING SOON) -->
+    <div id="welcomeView" class="form-container">
+        <h1>MoraleO Database</h1>
+        <h2 id="welcomeName">Welcome, [Name]</h2>
+        <h3 id="dateDisplay">Date</h3>
+        <hr style="border: 0; border-top: 1px solid #e1e8ed; margin: 25px 0;">
+        <h4 style="color:#0056b3; font-size: 20px; margin-bottom: 10px;">Coming Soon</h4>
+        <p>This component is currently under development. Please check back later for updates.</p>
+        <button class="secondary-btn" onclick="signOut()">Sign Out</button>
+    </div>
+
+    <script>
+        let loggedInUser = "";
+
+        // Swapping UI Views
+        function showView(vId) {
+            document.getElementById('loginView').style.display = 'none';
+            document.getElementById('welcomeView').style.display = 'none';
+            
+            const target = document.getElementById(vId);
+            if (target) {
+                target.style.display = 'block';
+            }
+            window.scrollTo(0, 0);
+        }
+
+        // Session handling
+        function handleLoginSuccess(user, isRestore = false) {
+            loggedInUser = user.username;
+            localStorage.setItem('moraleoUser', JSON.stringify(user));
+            
+            // Format welcome string
+            let welcomeString = "Welcome, ";
+            if (user.rank && user.rank.trim() !== "") {
+                welcomeString += user.rank + " ";
+            }
+            welcomeString += user.firstName + " " + user.lastName;
+            
+            document.getElementById('welcomeName').innerText = welcomeString;
+            
+            // Format Date (America/New_York Timezone matching system parameters)
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('en-US', options);
+            
+            showView('welcomeView');
+        }
+
+        // Form submission
+        document.getElementById('loginForm').onsubmit = function(e) {
+            e.preventDefault();
+            fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    username: document.getElementById('loginUser').value.toLowerCase().trim(), 
+                    password: document.getElementById('loginPass').value
+                })
+            })
+            .then(res => {
+                if (res.ok) return res.json();
+                throw new Error('Invalid credentials');
+            })
+            .then(data => {
+                if (data.success) {
+                    handleLoginSuccess(data.user);
+                }
+            })
+            .catch(err => {
+                alert("Invalid username or password");
+            });
+        };
+
+        function signOut() {
+            localStorage.removeItem('moraleoUser');
+            showView('loginView');
+            document.getElementById('loginForm').reset();
+        }
+
+        // Auto-login restoration on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const storedUser = localStorage.getItem('moraleoUser');
+            if (storedUser) {
+                try {
+                    const user = JSON.parse(storedUser);
+                    handleLoginSuccess(user, true);
+                } catch (e) {
+                    localStorage.removeItem('moraleoUser');
+                    showView('loginView');
+                }
+            } else {
+                showView('loginView');
+            }
+        });
+    </script>
 </body>
 </html>
