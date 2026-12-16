@@ -5,17 +5,17 @@ const path = require('path');
 const app = express();
 app.use(express.json({ limit: '10mb' }));
 
-// 1. Automatically serve static assets and index.html from 'public'
+// Automatically serve static assets and index.html from 'public'
 app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
-// 2. Connect to the brand-new MoraleO database
+// Connect to the MoraleO database
 const db = new sqlite3.Database('./MoraleO.db', (err) => {
     if (err) {
         console.error("Error opening database:", err.message);
     } else {
-        console.log("Connected to the brand-new MoraleO mission database.");
+        console.log("Connected to the MoraleO mission database.");
         
-        // Ensure the core users table structure is active
+        // 1. Ensure the core users table structure is active
         db.run(`CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT, 
             username TEXT UNIQUE, 
@@ -26,10 +26,11 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
             email TEXT, 
             phone TEXT,
             rank TEXT,
+            unit TEXT,
             is_admin INTEGER DEFAULT 0
         )`, (tableErr) => {
             if (!tableErr) {
-                // Seed a default admin user so you can log in immediately
+                // Seed a default admin user if table is empty
                 db.get("SELECT count(*) as count FROM users", (queryErr, row) => {
                     if (row && row.count === 0) {
                         const defaultAdmin = [
@@ -52,9 +53,7 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
                         `);
                         
                         stmt.run(defaultAdmin, (insertErr) => {
-                            if (insertErr) {
-                                console.error("Error seeding default admin:", insertErr.message);
-                            } else {
+                            if (!insertErr) {
                                 console.log("-------------------------------------------------");
                                 console.log("Default Admin Account Created Successfully!");
                                 console.log("Username: admin.a.admin");
@@ -67,15 +66,28 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
                 });
             }
         });
+
+        // 2. Ensure the checks table structure is active
+        db.run(`CREATE TABLE IF NOT EXISTS checks (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            check_date TEXT,
+            check_number TEXT,
+            unit TEXT,
+            paid_to TEXT,
+            memo_for TEXT,
+            amount REAL,
+            tracking_number TEXT,
+            submitted_by TEXT,
+            timestamp TEXT
+        )`);
     }
 });
 
-// 3. Authentication Endpoint
+// Authentication Endpoint
 app.post('/login', (req, res) => {
     const { username, password } = req.body;
     db.get("SELECT * FROM users WHERE username = ? AND password = ?", [username, password], (err, row) => {
         if (err) {
-            console.error("Database query error:", err.message);
             return res.status(500).json({ success: false, message: 'Internal server error.' });
         }
         if (row) {
@@ -86,7 +98,42 @@ app.post('/login', (req, res) => {
     });
 });
 
-// 4. Fallback root route (No wildcards needed; completely bypasses path-to-regexp)
+// Submit a New Check Endpoint
+app.post('/checks', (req, res) => {
+    const { checkDate, checkNumber, unit, paidTo, memoFor, amount, trackingNumber, submittedBy } = req.body;
+    
+    const now = new Date();
+    const ts = (now.getMonth() + 1).toString().padStart(2, '0') + "/" + 
+               now.getDate().toString().padStart(2, '0') + "/" + 
+               now.getFullYear().toString().slice(-2) + " " + 
+               now.getHours().toString().padStart(2, '0') + ":" + 
+               now.getMinutes().toString().padStart(2, '0');
+
+    const sql = `INSERT INTO checks (
+        check_date, check_number, unit, paid_to, memo_for, amount, tracking_number, submitted_by, timestamp
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`;
+
+    db.run(sql, [checkDate, checkNumber, unit, paidTo, memoFor, amount, trackingNumber, submittedBy || 'Unknown', ts], function(err) {
+        if (err) {
+            console.error("Error inserting check:", err.message);
+            return res.status(500).json({ success: false, message: 'Database error while saving check.' });
+        }
+        res.json({ success: true, id: this.lastID });
+    });
+});
+
+// Fetch All Checks for the Ledger Endpoint
+app.get('/checks', (req, res) => {
+    db.all("SELECT * FROM checks ORDER BY id DESC", [], (err, rows) => {
+        if (err) {
+            console.error("Error fetching checks:", err.message);
+            return res.status(500).json({ success: false });
+        }
+        res.json({ success: true, checks: rows });
+    });
+});
+
+// Root fallback route
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
