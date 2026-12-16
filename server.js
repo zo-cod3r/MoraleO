@@ -5,10 +5,10 @@ const path = require('path');
 const app = express();
 app.use(express.json({ limit: '10mb' }));
 
-// Serve static assets out of the public folder
-app.use(express.static(path.join(__dirname, 'public')));
+// 1. Automatically serve static assets and index.html from 'public'
+app.use(express.static(path.join(__dirname, 'public'), { index: 'index.html' }));
 
-// Connect to the brand-new MoraleO database
+// 2. Connect to the brand-new MoraleO database
 const db = new sqlite3.Database('./MoraleO.db', (err) => {
     if (err) {
         console.error("Error opening database:", err.message);
@@ -70,7 +70,7 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
     }
 });
 
-// Authentication Endpoint
+// 3. Authentication Endpoint
 app.post('/login', (req, res) => {
     const { username, password } = req.body;
     db.get("SELECT * FROM users WHERE username = ? AND password = ?", [username, password], (err, row) => {
@@ -86,8 +86,8 @@ app.post('/login', (req, res) => {
     });
 });
 
-// Serve index.html as the primary landing page
-app.get('*', (req, res) => {
+// 4. Fallback root route (No wildcards needed; completely bypasses path-to-regexp)
+app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, 'public', 'index.html'));
 });
 
