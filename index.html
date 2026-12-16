@@ -1127,7 +1127,112 @@
                 showView('pastRoleRequestsView');
             });
         }
+        // --- REGION & RECRUITING OFFICE MANAGEMENT ---
+        let currentRegion = "";
+        let currentRegionOffices = [];
 
+        function openRegionView(regionName) {
+            currentRegion = regionName;
+            document.getElementById('regionViewTitle').innerText = regionName.toUpperCase();
+            loadRegionOffices();
+            showView('regionDetailView');
+        }
+
+        function loadRegionOffices() {
+            fetch(`/recruiting-offices/${encodeURIComponent(currentRegion)}`)
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        currentRegionOffices = data.offices || [];
+                        renderRegionOffices();
+                    }
+                })
+                .catch(err => console.error("Error loading offices:", err));
+        }
+
+        function renderRegionOffices() {
+            const tbody = document.getElementById('regionOfficesBody');
+            tbody.innerHTML = '';
+
+            if (currentRegionOffices.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="4" style="color: gray; padding: 25px; font-style: italic;">No recruiting offices added for ${currentRegion} yet.</td></tr>`;
+                return;
+            }
+
+            currentRegionOffices.forEach(o => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td style="text-align: left; padding-left: 15px;"><b>${o.office_name}</b></td>
+                        <td style="font-size: 16px; font-weight: bold; color: #0056b3;">${o.ad_members}</td>
+                        <td style="font-size: 12px; color: #555;">
+                            ${o.updated_at || 'N/A'}<br>
+                            <i>by ${o.updated_by || 'System'}</i>
+                        </td>
+                        <td>
+                            <button class="secondary-btn" style="padding: 6px 14px; width: auto; margin: 0;" onclick="openEditOfficeModal(${o.id})">Edit</button>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function openAddOfficeModal() {
+            document.getElementById('officeModalTitle').innerText = `Add Office (${currentRegion})`;
+            document.getElementById('officeId').value = '';
+            document.getElementById('officeNameInput').value = '';
+            document.getElementById('officeAdCountInput').value = '';
+            document.getElementById('officeModal').style.display = 'flex';
+        }
+
+        function openEditOfficeModal(id) {
+            const office = currentRegionOffices.find(o => o.id === id);
+            if (!office) return;
+
+            document.getElementById('officeModalTitle').innerText = `Edit Office (${currentRegion})`;
+            document.getElementById('officeId').value = office.id;
+            document.getElementById('officeNameInput').value = office.office_name;
+            document.getElementById('officeAdCountInput').value = office.ad_members;
+            document.getElementById('officeModal').style.display = 'flex';
+        }
+
+        function saveRecruitingOffice() {
+            const id = document.getElementById('officeId').value;
+            const officeName = document.getElementById('officeNameInput').value.trim();
+            const adMembers = parseInt(document.getElementById('officeAdCountInput').value);
+
+            if (!officeName || isNaN(adMembers) || adMembers < 0) {
+                alert("Please enter a valid Recruiting Office name and number of Active Duty Members.");
+                return;
+            }
+
+            const payload = {
+                region: currentRegion,
+                officeName: officeName,
+                adMembers: adMembers,
+                updatedBy: loggedInUser
+            };
+
+            const url = id ? `/recruiting-offices/${id}` : '/recruiting-offices';
+            const method = id ? 'PUT' : 'POST';
+
+            fetch(url, {
+                method: method,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('officeModal').style.display = 'none';
+                    loadRegionOffices();
+                } else {
+                    alert("Error saving recruiting office.");
+                }
+            })
+            .catch(err => console.error("Error saving office:", err));
+        }
+
+        
         function signOut() {
             localStorage.removeItem('moraleoUser');
             loggedInUser = "";
