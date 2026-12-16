@@ -10,27 +10,36 @@
             background-color: #f4f7f9; 
             display: flex; 
             justify-content: center; 
-            align-items: center; 
+            align-items: flex-start; 
             min-height: 100vh; 
             margin: 0; 
+            padding: 40px 15px;
             box-sizing: border-box; 
         }
 
         .form-container { 
-            width: 420px; 
+            width: 440px; 
+            max-width: 95vw;
             padding: 40px 30px; 
             background: white; 
             border-radius: 12px; 
             box-shadow: 0 10px 25px rgba(0,0,0,0.05); 
             text-align: center; 
             border: 1px solid #e1e8ed;
+            box-sizing: border-box;
+        }
+
+        /* Wider container for the Ledger view */
+        .wide-container {
+            width: 1050px;
+            max-width: 95vw;
         }
 
         h1 { 
             color: #0056b3; 
             font-size: 28px; 
             margin-top: 0;
-            margin-bottom: 25px;
+            margin-bottom: 10px;
             font-weight: 700;
         }
 
@@ -38,27 +47,31 @@
             color: #333;
             font-size: 22px;
             margin-top: 0;
-            margin-bottom: 20px;
+            margin-bottom: 8px;
         }
 
         h3 { 
             color: #555; 
             font-size: 15px; 
-            margin-bottom: 30px; 
+            margin-top: 0;
+            margin-bottom: 25px; 
             font-weight: normal; 
         }
 
-        p {
-            color: #777;
-            font-size: 14px;
-            line-height: 1.5;
-            margin-bottom: 30px;
+        label {
+            display: block;
+            text-align: left;
+            font-weight: 600;
+            font-size: 13px;
+            color: #004085;
+            margin-top: 12px;
+            margin-bottom: 4px;
         }
 
         input { 
             width: 100%; 
-            padding: 14px; 
-            margin: 10px 0; 
+            padding: 12px; 
+            margin: 4px 0 8px 0; 
             box-sizing: border-box; 
             border: 1px solid #ccc; 
             border-radius: 6px; 
@@ -74,22 +87,48 @@
             background-color: #fff;
         }
 
+        /* --- STACKED BUTTONS --- */
+        .btn-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .large-primary-btn {
+            padding: 22px 16px;
+            background-color: #0056b3;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 8px;
+            font-weight: bold;
+            width: 100%;
+            font-size: 20px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 12px rgba(0, 86, 179, 0.2);
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        .large-primary-btn:hover {
+            background-color: #134074;
+        }
+
         .primary-btn { 
             padding: 14px; 
-            background-color: #0056b3; 
+            background-color: #3479c4; 
             color: white; 
             border: none; 
             cursor: pointer; 
             border-radius: 6px; 
             font-weight: bold; 
             width: 100%; 
-            margin-top: 15px; 
             font-size: 16px; 
             transition: background-color 0.2s;
         }
 
         .primary-btn:hover { 
-            background-color: #134074; 
+            background-color: #0056b3; 
         }
 
         .secondary-btn { 
@@ -100,8 +139,7 @@
             cursor: pointer; 
             border-radius: 6px; 
             width: 100%; 
-            margin-top: 10px; 
-            font-size: 14px; 
+            font-size: 15px; 
             font-weight: bold;
             transition: background-color 0.2s;
         }
@@ -110,43 +148,168 @@
             background-color: #fff5f5; 
         }
 
+        .nav-back-btn {
+            padding: 10px 16px;
+            background: none;
+            color: #0056b3;
+            border: 1px solid #0056b3;
+            cursor: pointer;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: bold;
+            width: auto;
+        }
+
+        .nav-back-btn:hover {
+            background-color: #f0f7ff;
+        }
+
+        /* --- TABLE STYLES FOR LEDGER --- */
+        .table-wrapper {
+            max-height: 550px;
+            overflow-y: auto;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            background: white;
+            margin-top: 15px;
+        }
+
+        .standard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .standard-table th {
+            background-color: #0056b3;
+            color: #ffffff;
+            padding: 12px 10px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .standard-table td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .standard-table tbody tr:nth-child(even) {
+            background-color: #f8fbff;
+        }
+
         /* Visibility Logic */
-        #loginView, #welcomeView { 
+        #loginView, #welcomeView, #checkInputView, #checkLedgerView { 
             display: none; 
         }
     </style>
 </head>
 <body>
 
-    <!-- LOGIN SCREEN -->
+    <!-- 1. LOGIN SCREEN -->
     <div id="loginView" class="form-container">
         <h1>MoraleO Database</h1>
         <h2>Sign In</h2>
         <form id="loginForm">
             <input type="text" id="loginUser" placeholder="Username" required autocomplete="username">
             <input type="password" id="loginPass" placeholder="Password" required autocomplete="current-password">
-            <button type="submit" class="primary-btn">Sign In</button>
+            <button type="submit" class="primary-btn" style="margin-top: 15px; background-color: #0056b3;">Sign In</button>
         </form>
     </div>
 
-    <!-- WELCOME DASHBOARD (COMING SOON) -->
+    <!-- 2. WELCOME DASHBOARD -->
     <div id="welcomeView" class="form-container">
         <h1>MoraleO Database</h1>
         <h2 id="welcomeName">Welcome, [Name]</h2>
         <h3 id="dateDisplay">Date</h3>
-        <hr style="border: 0; border-top: 1px solid #e1e8ed; margin: 25px 0;">
-        <h4 style="color:#0056b3; font-size: 20px; margin-bottom: 10px;">Coming Soon</h4>
-        <p>This component is currently under development. Please check back later for updates.</p>
-        <button class="secondary-btn" onclick="signOut()">Sign Out</button>
+        <hr style="border: 0; border-top: 1px solid #e1e8ed; margin: 20px 0;">
+        
+        <!-- Three Stacked Buttons -->
+        <div class="btn-stack">
+            <button class="large-primary-btn" onclick="openCheckInput()">Check Input</button>
+            <button class="primary-btn" onclick="openCheckLedger()">Check Ledger</button>
+            <button class="secondary-btn" onclick="signOut()">Log Out</button>
+        </div>
+    </div>
+
+    <!-- 3. CHECK INPUT SCREEN -->
+    <div id="checkInputView" class="form-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 15px;">
+            <h2 style="margin: 0; color: #0056b3;">Check Input</h2>
+            <button type="button" class="nav-back-btn" onclick="showView('welcomeView')">Back</button>
+        </div>
+
+        <form id="checkInputForm">
+            <label for="chkDate">Date Check Written:</label>
+            <input type="date" id="chkDate" required>
+
+            <label for="chkNumber">Check Number:</label>
+            <input type="text" id="chkNumber" placeholder="e.g., 1042" required>
+
+            <label for="chkUnit">Unit:</label>
+            <input type="text" id="chkUnit" placeholder="e.g., CGC MACKINAW" required>
+
+            <label for="chkPaidTo">Paid To:</label>
+            <input type="text" id="chkPaidTo" placeholder="Payee / Vendor Name" required>
+
+            <label for="chkFor">For (Memo / Purpose):</label>
+            <input type="text" id="chkFor" placeholder="e.g., Unit Morale Event Supplies" required>
+
+            <label for="chkAmount">How Much ($):</label>
+            <input type="number" step="0.01" min="0" id="chkAmount" placeholder="0.00" required>
+
+            <label for="chkTracking">Tracking Number:</label>
+            <input type="text" id="chkTracking" placeholder="Enter tracking number" required>
+
+            <button type="submit" class="primary-btn" style="background-color: #28a745; margin-top: 20px;">Submit Check</button>
+        </form>
+    </div>
+
+    <!-- 4. CHECK LEDGER SCREEN -->
+    <div id="checkLedgerView" class="form-container wide-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 15px;">
+            <h2 style="margin: 0; color: #0056b3;">Check Ledger</h2>
+            <button type="button" class="nav-back-btn" onclick="showView('welcomeView')">Back</button>
+        </div>
+
+        <div style="text-align: left; font-weight: bold; color: #0056b3; margin-bottom: 8px; font-size: 14px;">
+            Total Checks Submitted: <span id="ledgerCount">0</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="standard-table">
+                <thead>
+                    <tr>
+                        <th>Date Written</th>
+                        <th>Check #</th>
+                        <th>Unit</th>
+                        <th>Paid To</th>
+                        <th>For</th>
+                        <th>Amount</th>
+                        <th>Tracking #</th>
+                        <th>Submitted By</th>
+                    </tr>
+                </thead>
+                <tbody id="ledgerBody"></tbody>
+            </table>
+        </div>
     </div>
 
     <script>
         let loggedInUser = "";
+        let loggedInFullUser = null;
 
         // Swapping UI Views
         function showView(vId) {
-            document.getElementById('loginView').style.display = 'none';
-            document.getElementById('welcomeView').style.display = 'none';
+            const views = ['loginView', 'welcomeView', 'checkInputView', 'checkLedgerView'];
+            views.forEach(v => {
+                const el = document.getElementById(v);
+                if (el) el.style.display = 'none';
+            });
             
             const target = document.getElementById(vId);
             if (target) {
@@ -158,6 +321,7 @@
         // Session handling
         function handleLoginSuccess(user, isRestore = false) {
             loggedInUser = user.username;
+            loggedInFullUser = user;
             localStorage.setItem('moraleoUser', JSON.stringify(user));
             
             // Format welcome string
@@ -169,14 +333,14 @@
             
             document.getElementById('welcomeName').innerText = welcomeString;
             
-            // Format Date (America/New_York Timezone matching system parameters)
+            // Format Date
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
             document.getElementById('dateDisplay').innerText = new Date().toLocaleDateString('en-US', options);
             
             showView('welcomeView');
         }
 
-        // Form submission
+        // Login form submission
         document.getElementById('loginForm').onsubmit = function(e) {
             e.preventDefault();
             fetch('/login', {
@@ -201,8 +365,111 @@
             });
         };
 
+        // Open Check Input View
+        function openCheckInput() {
+            document.getElementById('checkInputForm').reset();
+            // Pre-fill unit if the user account has one saved
+            if (loggedInFullUser && loggedInFullUser.unit) {
+                document.getElementById('chkUnit').value = loggedInFullUser.unit;
+            }
+            showView('checkInputView');
+        }
+
+        // Submit Check Form
+        document.getElementById('checkInputForm').onsubmit = function(e) {
+            e.preventDefault();
+
+            const payload = {
+                checkDate: document.getElementById('chkDate').value,
+                checkNumber: document.getElementById('chkNumber').value.trim(),
+                unit: document.getElementById('chkUnit').value.trim(),
+                paidTo: document.getElementById('chkPaidTo').value.trim(),
+                memoFor: document.getElementById('chkFor').value.trim(),
+                amount: parseFloat(document.getElementById('chkAmount').value),
+                trackingNumber: document.getElementById('chkTracking').value.trim(),
+                submittedBy: loggedInUser
+            };
+
+            fetch('/checks', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    alert("Check submitted successfully!");
+                    openCheckLedger(); // Take them to the ledger to see the submitted check
+                } else {
+                    alert("Error submitting check.");
+                }
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Server error while submitting check.");
+            });
+        };
+
+        // Open Check Ledger View & Load Data
+        function openCheckLedger() {
+            fetch('/checks')
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    renderCheckLedger(data.checks);
+                    showView('checkLedgerView');
+                }
+            })
+            .catch(err => {
+                console.error("Error loading ledger:", err);
+                alert("Could not load the check ledger.");
+            });
+        }
+
+        // Render Check Ledger Table
+        function renderCheckLedger(checks) {
+            const tbody = document.getElementById('ledgerBody');
+            tbody.innerHTML = '';
+            document.getElementById('ledgerCount').innerText = checks.length;
+
+            if (checks.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" style="color: gray; padding: 25px; font-style: italic;">No checks have been submitted yet.</td></tr>`;
+                return;
+            }
+
+            checks.forEach(c => {
+                // Format date YYYY-MM-DD to MM/DD/YYYY
+                let formattedDate = c.check_date || '';
+                if (formattedDate.includes('-')) {
+                    const parts = formattedDate.split('-');
+                    if (parts.length === 3) {
+                        formattedDate = `${parseInt(parts[1])}/${parseInt(parts[2])}/${parts[0]}`;
+                    }
+                }
+
+                // Format dollar amount
+                const numAmount = parseFloat(c.amount) || 0;
+                const formattedAmount = '$' + numAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${formattedDate}</td>
+                        <td><b>${c.check_number}</b></td>
+                        <td>${c.unit}</td>
+                        <td>${c.paid_to}</td>
+                        <td>${c.memo_for}</td>
+                        <td style="color: #28a745; font-weight: bold;">${formattedAmount}</td>
+                        <td style="font-family: monospace;">${c.tracking_number}</td>
+                        <td style="font-size: 12px; color: #555;">${c.submitted_by}<br><i>${c.timestamp || ''}</i></td>
+                    </tr>
+                `;
+            });
+        }
+
         function signOut() {
             localStorage.removeItem('moraleoUser');
+            loggedInUser = "";
+            loggedInFullUser = null;
             showView('loginView');
             document.getElementById('loginForm').reset();
         }
