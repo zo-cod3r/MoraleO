@@ -114,6 +114,16 @@ const db = new sqlite3.Database('./MoraleO.db', (err) => {
             admin_reason TEXT,
             admin_email TEXT
         )`);
+        
+        // 4. Ensure the recruiting_offices table structure is active
+        db.run(`CREATE TABLE IF NOT EXISTS recruiting_offices (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            region TEXT,
+            office_name TEXT,
+            ad_members INTEGER DEFAULT 0,
+updated_at TEXT,
+            updated_by TEXT
+        )`);
     }
 });
 
@@ -155,6 +165,62 @@ app.post('/checks', (req, res) => {
         res.json({ success: true, id: this.lastID });
     });
 });
+
+// --- RECRUITING OFFICES ROUTES (UNIT & PAL MANAGER) ---
+app.get('/recruiting-offices/:region', (req, res) => {
+    db.all("SELECT * FROM recruiting_offices WHERE region = ? ORDER BY office_name ASC", [req.params.region], (err, rows) => {
+        if (err) {
+            console.error("Error fetching recruiting offices:", err.message);
+            return res.status(500).json({ success: false });
+        }
+        res.json({ success: true, offices: rows });
+    });
+});
+
+app.post('/recruiting-offices', (req, res) => {
+    const { region, officeName, adMembers, updatedBy } = req.body;
+    const now = new Date();
+    const ts = (now.getMonth() + 1).toString().padStart(2, '0') + "/" + 
+               now.getDate().toString().padStart(2, '0') + "/" + 
+               now.getFullYear().toString().slice(-2) + " " + 
+               now.getHours().toString().padStart(2, '0') + ":" + 
+               now.getMinutes().toString().padStart(2, '0');
+
+    db.run(
+        "INSERT INTO recruiting_offices (region, office_name, ad_members, updated_at, updated_by) VALUES (?, ?, ?, ?, ?)",
+        [region, officeName, adMembers, ts, updatedBy || 'System'],
+        function(err) {
+            if (err) {
+                console.error("Error adding recruiting office:", err.message);
+                return res.status(500).json({ success: false });
+            }
+            res.json({ success: true, id: this.lastID });
+        }
+    );
+});
+
+app.put('/recruiting-offices/:id', (req, res) => {
+    const { officeName, adMembers, updatedBy } = req.body;
+    const now = new Date();
+    const ts = (now.getMonth() + 1).toString().padStart(2, '0') + "/" + 
+               now.getDate().toString().padStart(2, '0') + "/" + 
+               now.getFullYear().toString().slice(-2) + " " + 
+               now.getHours().toString().padStart(2, '0') + ":" + 
+               now.getMinutes().toString().padStart(2, '0');
+
+    db.run(
+        "UPDATE recruiting_offices SET office_name = ?, ad_members = ?, updated_at = ?, updated_by = ? WHERE id = ?",
+        [officeName, adMembers, ts, updatedBy || 'System', req.params.id],
+        (err) => {
+            if (err) {
+                console.error("Error updating recruiting office:", err.message);
+                return res.status(500).json({ success: false });
+            }
+            res.json({ success: true });
+        }
+    );
+});
+
 
 app.get('/checks', (req, res) => {
     db.all("SELECT * FROM checks ORDER BY id DESC", [], (err, rows) => {
