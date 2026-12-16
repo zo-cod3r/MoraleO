@@ -577,7 +577,7 @@
         </div>
     </div>
 
-    <!-- 10. UNIT & PAL MANAGER VIEW -->
+    <!-- 10. UNIT & PAL MANAGER VIEW (2x4 GRID) -->
     <div id="unitPalManagerView" class="form-container medium-container">
         <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 20px;">
             <div style="width: 100px; display: flex; justify-content: flex-start;">
@@ -590,8 +590,70 @@
                 <button class="secondary-btn" style="width: 100px; margin: 0; padding: 8px;" onclick="showView('adminControlView')">Back</button>
             </div>
         </div>
-        <h3 style="color:#0056b3; font-size: 20px; margin-top: 20px; font-weight: bold;">Coming Soon</h3>
-        <p style="color:#666;">The Unit & PAL Manager module is ready to be configured.</p>
+
+        <!-- 2x4 Grid (2 columns, 4 rows = 8 buttons) -->
+        <div class="btn-grid">
+            <button class="grid-btn" onclick="alert('ASC HQ coming soon')">ASC HQ</button>
+            <button class="grid-btn" onclick="openRegionView('Region 1')">Region 1</button>
+            <button class="grid-btn" onclick="openRegionView('Region 2')">Region 2</button>
+            <button class="grid-btn" onclick="openRegionView('Region 3')">Region 3</button>
+            <button class="grid-btn" onclick="openRegionView('Region 4')">Region 4</button>
+            <button class="grid-btn" onclick="openRegionView('Region 5')">Region 5</button>
+            <button class="grid-btn" onclick="alert('GTAB coming soon')">GTAB</button>
+            <button class="grid-btn" onclick="alert('MEPS coming soon')">MEPS</button>
+        </div>
+    </div>
+
+    <!-- 11. REGION DETAIL VIEW (Recruiting Offices) -->
+    <div id="regionDetailView" class="form-container wide-container">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0056b3; padding-bottom: 10px; margin-bottom: 15px;">
+            <div style="width: 120px; display: flex; justify-content: flex-start; gap: 10px; align-items: center;">
+                <button class="home-btn" onclick="showView('welcomeView')" title="Home">
+                    <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                </button>
+                <button class="secondary-btn" style="width: auto; margin: 0; padding: 6px 12px;" onclick="showView('unitPalManagerView')">Back</button>
+            </div>
+            
+            <h2 id="regionViewTitle" style="border: none; padding: 0; margin: 0; flex-grow: 1; text-align: center; color: #0056b3;">REGION</h2>
+            
+            <!-- Top Right Green "+ Add Recruiting Office" Button -->
+            <div style="width: auto; display: flex; justify-content: flex-end;">
+                <button class="primary-btn" style="background-color: #28a745; width: auto; padding: 10px 16px; font-size: 14px; margin: 0;" onclick="openAddOfficeModal()">+ Add Recruiting Office</button>
+            </div>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="standard-table">
+                <thead>
+                    <tr>
+                        <th style="width: 35%; text-align: left; padding-left: 15px;">Recruiting Office Name</th>
+                        <th style="width: 25%;">Active Duty Members</th>
+                        <th style="width: 25%;">Last Updated</th>
+                        <th style="width: 15%;">Action</th>
+                    </tr>
+                </thead>
+                <tbody id="regionOfficesBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- ADD / EDIT RECRUITING OFFICE MODAL -->
+    <div id="officeModal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.5); z-index:9999; justify-content:center; align-items:center;">
+        <div style="background:white; padding:25px; border-radius:8px; width:400px; text-align:left; box-shadow: 0 4px 15px rgba(0,0,0,0.2);">
+            <h3 id="officeModalTitle" style="margin-top:0; color:#0056b3; font-size: 20px; font-weight: bold; border-bottom: 2px solid #0056b3; padding-bottom: 8px;">Add Recruiting Office</h3>
+            <input type="hidden" id="officeId">
+            
+            <label for="officeNameInput">Recruiting Office Name:</label>
+            <input type="text" id="officeNameInput" placeholder="e.g., RO Seattle" required>
+
+            <label for="officeAdCountInput">Number of Active Duty Members:</label>
+            <input type="number" min="0" step="1" id="officeAdCountInput" placeholder="0" required>
+
+            <div style="display:flex; justify-content:space-between; gap:10px; margin-top:20px;">
+                <button type="button" class="secondary-btn" style="margin: 0; flex: 1;" onclick="document.getElementById('officeModal').style.display='none'">Cancel</button>
+                <button type="button" class="primary-btn" style="margin: 0; flex: 1; background-color:#28a745;" onclick="saveRecruitingOffice()">Save</button>
+            </div>
+        </div>
     </div>
 
     <!-- EDIT ACCOUNT MODAL (Admin - GLACIER SETUP) -->
@@ -649,11 +711,12 @@
         let allAccountsData = [];
 
         // Swapping UI Views
-        function showView(vId) {
+             function showView(vId) {
             const views = [
                 'loginView', 'welcomeView', 'checkInputView', 'checkLedgerView',
                 'fundsDepositView', 'adminControlView', 'accountsView',
-                'roleRequestsView', 'pastRoleRequestsView', 'unitPalManagerView'
+                'roleRequestsView', 'pastRoleRequestsView', 'unitPalManagerView',
+                'regionDetailView'
             ];
             views.forEach(v => {
                 const el = document.getElementById(v);
